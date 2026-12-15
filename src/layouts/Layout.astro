@@ -7,7 +7,21 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content="Portfolio de Melqui Dev, diseñador multidisciplinar." />
+		<meta name="theme-color" content="#f4f7fc" />
 		<title>Melqui Dev — Portfolio</title>
+		<script is:inline>
+			(() => {
+				try {
+					const storedTheme = localStorage.getItem("portfolio-theme");
+					const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+					const theme = storedTheme || (prefersDark ? "dark" : "light");
+					document.documentElement.dataset.theme = theme;
+					document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#060a13" : "#f4f7fc");
+				} catch {
+					document.documentElement.dataset.theme = "light";
+				}
+			})();
+		</script>
 	</head>
 	<body>
 		<slot />
