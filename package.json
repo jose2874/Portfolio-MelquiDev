@@ -13,6 +13,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "animejs": "^5.0.1",
     "astro": "^7.3.5",
     "gsap": "^3.15.0",
     "splitting": "^1.1.0"
