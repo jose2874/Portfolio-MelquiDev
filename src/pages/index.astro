@@ -1,12 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import avatar from '../assets/avatar.jpg';
-
-const projects = [
-    { number: '01', title: 'Lumen / Digital journal', description: 'Una experiencia editorial para leer más despacio y guardar lo que importa.', tags: ['Dirección de arte', 'Web design'], image: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85', className: 'project--wide' },
-    { number: '02', title: 'Noma / Objects with intent', description: 'Identidad y e-commerce para una colección de objetos cotidianos.', tags: ['Branding', 'E-commerce'], image: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=900&q=85', className: 'project--tall' },
-    { number: '03', title: 'Marea / Studio notes', description: 'Un sistema visual flexible para un estudio que trabaja con materia.', tags: ['Identidad', 'Estrategia'], image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85', className: 'project--square' },
-];  
 ---
     
 <Layout>
@@ -289,6 +283,8 @@ const projects = [
 
 <!-- SE INDICA QUE ES SCSS A TRAVÉS DE LANG="SCSS" -->
 <style lang="scss">
+@use "sass:math";
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
 
 /* =========================================
@@ -1064,8 +1060,8 @@ body {
         }
         @for $i from 1 through 10 {
           &:nth-of-type(#{$i}) {
-            transform: rotate(#{(360/10) * $i}deg);
-            animation-delay: #{$i/-16}s;
+            transform: rotate(#{math.div(360, 10) * $i}deg);
+            animation-delay: #{math.div($i, -16)}s;
           }
         }
       }
@@ -2263,12 +2259,12 @@ import Splitting from "splitting";
 
 gsap.registerPlugin(ScrollTrigger);
 
-let cursor = document.getElementById("cursor");
-let close = document.getElementById("close");
-let body = document.body;
-let iframe = document.getElementById("pen");
-let penLink = document.getElementById("penlink");
-let links = document.getElementsByTagName("a");
+const cursor = document.getElementById("cursor");
+const close = document.getElementById("close");
+const body = document.body;
+const iframe = document.getElementById("pen");
+const penLink = document.getElementById("penlink");
+const links = document.getElementsByTagName("a");
 
 let frames = [
   "https://codepen.io/cobra_winfrey/debug/xxVJZwo",
@@ -2285,61 +2281,56 @@ let frames = [
 
 let cards = document.getElementsByClassName("inner");
 for (let i = 0; i < cards.length; i++) {
-  cards[i].addEventListener("mousemove", function (event) {
-    cursor.classList.add("active");
+  cards[i].addEventListener("mousemove", function () {
+    cursor?.classList.add("active");
   });
-  cards[i].addEventListener("mouseover", function (event) {
-    cursor.classList.add("active");
+  cards[i].addEventListener("mouseover", function () {
+    cursor?.classList.add("active");
   });
 
-  cards[i].addEventListener("mouseout", function (event) {
-    cursor.classList.remove("active");
+  cards[i].addEventListener("mouseout", function () {
+    cursor?.classList.remove("active");
   });
   cards[i].addEventListener(
     "click",
-    function (i) {
-      if (cards[i].dataset.externalUrl) return;
+    function (i: number) {
+      const card = cards[i] as HTMLElement;
+      if (card.dataset.externalUrl) return;
       body.classList.add("active");
-      iframe.setAttribute("src", frames[i]);
+      iframe?.setAttribute("src", frames[i]);
       let penDebug = frames[i];
       let penFull = penDebug.replace("debug", "pen");
-      penLink.setAttribute("href", penFull);
+      penLink?.setAttribute("href", penFull);
     }.bind(null, i)
   );
 }
 
 for (let link of links) {
-  link.addEventListener("mouseover", function (event) {
-    cursor.classList.add("linkhover");
+  link.addEventListener("mouseover", function () {
+    cursor?.classList.add("linkhover");
   });
-  link.addEventListener("mousemove", function (event) {
-    cursor.classList.add("linkhover");
+  link.addEventListener("mousemove", function () {
+    cursor?.classList.add("linkhover");
   });
-  link.addEventListener("mouseout", function (event) {
-    cursor.classList.remove("linkhover");
+  link.addEventListener("mouseout", function () {
+    cursor?.classList.remove("linkhover");
   });
 }
 
-document.onkeydown = function (evt) {
-  evt = evt || window.event;
-  let isEscape = false;
-  if ("key" in evt) {
-    isEscape = evt.key === "Escape" || evt.key === "Esc";
-  } else {
-    isEscape = evt.keyCode === 27;
-  }
+document.onkeydown = function (evt: KeyboardEvent) {
+  const isEscape = evt.key === "Escape" || evt.key === "Esc";
   if (isEscape) {
     body.classList.remove("active");
     setTimeout(() => {
-      iframe.setAttribute("src", "");
+      iframe?.setAttribute("src", "");
     }, 2000);
   }
 };
 
-close.addEventListener("click", function (event) {
+close?.addEventListener("click", function () {
   body.classList.remove("active");
   setTimeout(() => {
-    iframe.setAttribute("src", "");
+    iframe?.setAttribute("src", "");
   }, 2000);
 });
 
@@ -2367,7 +2358,7 @@ gsap.ticker.add(() => {
 
 Splitting();
 
-gsap.utils.toArray(".panel").forEach((section, index) => {
+gsap.utils.toArray<HTMLElement>(".panel").forEach((section) => {
   gsap.to(section, {
     scrollTrigger: {
       trigger: section,
@@ -2375,7 +2366,7 @@ gsap.utils.toArray(".panel").forEach((section, index) => {
       end: "bottom 25%",
       scrub: 0,
       onUpdate: (self) => {
-        section.style.setProperty("--progress", self.progress);
+        section.style.setProperty("--progress", String(self.progress));
       }
     }
   });
@@ -2388,7 +2379,7 @@ gsap.to("body", {
     end: "50% 50%",
     scrub: 0,
     onUpdate: (self) => {
-      body.style.setProperty("--progress", self.progress);
+      body.style.setProperty("--progress", String(self.progress));
     }
   }
 });
@@ -2407,7 +2398,7 @@ window.addEventListener("resize", refresh);
 </script>
 
 <script>
-const translations = {
+const translations: Record<"es" | "en", Record<string, string>> = {
   es: {
     navWork: "Trabajo",
     navStack: "Stack",
@@ -2473,18 +2464,18 @@ const translations = {
 };
 
 const languageSwitcher = document.getElementById("language-switcher");
-const languageOptions = document.querySelectorAll(".language-option");
+const languageOptions = document.querySelectorAll<HTMLElement>(".language-option");
 
-const setLanguage = language => {
+const setLanguage = (language: string) => {
   const selectedLanguage = language === "en" ? "en" : "es";
   const content = translations[selectedLanguage];
 
   document.documentElement.lang = selectedLanguage;
-  document.querySelectorAll("[data-i18n]").forEach(element => {
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
     if (key && content[key]) element.innerHTML = content[key];
   });
-  document.querySelectorAll("[data-i18n-aria]").forEach(element => {
+  document.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach(element => {
     const key = element.dataset.i18nAria;
     if (key && content[key]) element.setAttribute("aria-label", content[key]);
   });
@@ -2499,7 +2490,7 @@ const savedLanguage = localStorage.getItem("portfolio-language");
 setLanguage(savedLanguage === "en" ? "en" : "es");
 
 languageSwitcher?.addEventListener("click", () => {
-  const activeLanguage = document.querySelector(".language-option--active")?.dataset.language;
+  const activeLanguage = document.querySelector<HTMLElement>(".language-option--active")?.dataset.language;
   setLanguage(activeLanguage === "es" ? "en" : "es");
 });
 </script>
@@ -2511,7 +2502,7 @@ const themeLabel = document.querySelector("[data-theme-label]");
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const root = document.documentElement;
 
-const syncThemeUI = theme => {
+const syncThemeUI = (theme: "light" | "dark") => {
   root.dataset.theme = theme;
   const isDark = theme === "dark";
   themeLabel && (themeLabel.textContent = isDark ? "DARK" : "LIGHT");
@@ -2520,7 +2511,7 @@ const syncThemeUI = theme => {
   themeSwitcher?.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
 };
 
-let currentTheme = root.dataset.theme === "dark" ? "dark" : "light";
+let currentTheme: "dark" | "light" = root.dataset.theme === "dark" ? "dark" : "light";
 syncThemeUI(currentTheme);
 
 themeSwitcher?.addEventListener("click", () => {
@@ -2540,7 +2531,7 @@ const mobileNav = document.getElementById("mobile-nav");
 const navAnchors = [...document.querySelectorAll(".nav-links a, .mobile-nav a")];
 const sectionElements = ["work", "about", "technologies", "contact"]
   .map(id => ({ id, el: document.getElementById(id) }))
-  .filter(item => item.el);
+  .filter((item): item is { id: string; el: HTMLElement } => item.el instanceof HTMLElement);
 
 // Compactar el header al hacer scroll
 let headerTicking = false;
@@ -2557,9 +2548,9 @@ window.addEventListener("scroll", () => {
 updateHeaderScroll();
 
 // Resaltar la sección visible en la navegación
-const setActiveSection = id => {
+const setActiveSection = (id: string) => {
   navAnchors.forEach(anchor => {
-    const isActive = anchor.dataset.target === id;
+    const isActive = (anchor as HTMLElement).dataset.target === id;
     anchor.classList.toggle("is-active", isActive);
     if (isActive) anchor.setAttribute("aria-current", "true");
     else anchor.removeAttribute("aria-current");
@@ -2586,7 +2577,7 @@ window.addEventListener("resize", updateActiveSection);
 updateActiveSection();
 
 // Menú móvil
-const setMenuOpen = open => {
+const setMenuOpen = (open: boolean) => {
   siteHeader?.classList.toggle("is-menu-open", open);
   menuToggle?.setAttribute("aria-expanded", String(open));
   menuToggle?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
@@ -2602,7 +2593,7 @@ document.addEventListener("keydown", event => {
 });
 document.addEventListener("click", event => {
   if (!siteHeader?.classList.contains("is-menu-open")) return;
-  if (siteHeader.contains(event.target)) return;
+  if (event.target instanceof Node && siteHeader.contains(event.target)) return;
   setMenuOpen(false);
 });
 window.matchMedia("(min-width: 901px)").addEventListener("change", event => {
@@ -2618,7 +2609,7 @@ import { Draggable } from "gsap/Draggable";
 gsap.registerPlugin(ScrollTrigger, Draggable);
 
 const stackSection = document.querySelector(".album-carousel");
-const boxes = gsap.utils.toArray(".album-carousel .box");
+const boxes = gsap.utils.toArray<HTMLElement>(".album-carousel .box");
 
 if (stackSection && boxes.length) {
   const count = boxes.length;
@@ -2633,7 +2624,7 @@ if (stackSection && boxes.length) {
 
   // Deterministic render: every cover gets its own position along the track
   // based on the scroll progress, so the carousel never empties itself.
-  const render = progress => {
+  const render = (progress: number) => {
     boxes.forEach((box, index) => {
       const t = wrap01(progress + index / count);
       const center = Math.sin(Math.PI * t);
@@ -2666,20 +2657,20 @@ if (stackSection && boxes.length) {
     },
   });
 
-  const progressToScroll = progress =>
+  const progressToScroll = (progress: number) =>
     gsap.utils.clamp(
       trigger.start + 1,
       trigger.end - 1,
       clamp01(progress) * (trigger.end - trigger.start) + trigger.start
     );
 
-  const snapToCover = progress => {
+  const snapToCover = (progress: number) => {
     const step = 1 / count;
     // A cover is centered when the progress is 0.5 + k / count
     return clamp01(0.5 + Math.round((progress - 0.5) / step) * step);
   };
 
-  const scrollToProgress = progress => {
+  const scrollToProgress = (progress: number) => {
     const snapped = snapToCover(progress);
     window.scrollTo({ top: progressToScroll(snapped), behavior: "smooth" });
   };
@@ -2696,7 +2687,7 @@ if (stackSection && boxes.length) {
   document.querySelector(".album-carousel .prev")?.addEventListener("click", next);
 
   document.querySelector(".album-carousel .boxes")?.addEventListener("click", event => {
-    const box = event.target.closest(".box");
+    const box = event.target instanceof Element ? event.target.closest<HTMLElement>(".box") : null;
     if (!box || dragMoved) return;
 
     const index = boxes.indexOf(box);
@@ -2875,11 +2866,11 @@ if (!reduceMotion) {
   /* ---------- 4. "Sobre mí": timeline scrubbed por scroll ---------- */
   if (aboutSection) {
     const headingParts = aboutSection.querySelectorAll(".section-heading span");
-    const aboutWatermark = aboutSection.querySelector(".about-watermark");
-    const aboutOrb = aboutSection.querySelector(".about-orb");
-    const aboutProgress = aboutSection.querySelector(".about-progress");
-    const aboutTitle = aboutSection.querySelector(".about-copy h2");
-    const aboutIntro = aboutSection.querySelector(".about-copy p");
+    const aboutWatermark = aboutSection.querySelector(".about-watermark") as Element;
+    const aboutOrb = aboutSection.querySelector(".about-orb") as Element;
+    const aboutProgress = aboutSection.querySelector(".about-progress") as Element;
+    const aboutTitle = aboutSection.querySelector(".about-copy h2") as Element;
+    const aboutIntro = aboutSection.querySelector(".about-copy p") as Element;
     const aboutArticles = aboutSection.querySelectorAll(".about-details article");
 
     // Se recorre la sección: empieza al asomar por abajo y termina cuando ya está centrada.
