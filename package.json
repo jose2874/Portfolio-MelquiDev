@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -19,6 +20,8 @@
     "splitting": "^1.1.0"
   },
   "devDependencies": {
-    "sass": "^1.105.0"
+    "@astrojs/check": "^0.9.12",
+    "sass": "^1.105.0",
+    "typescript": "^5.9.3"
   }
 }
